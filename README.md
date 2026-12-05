@@ -1,8 +1,8 @@
 # Loomlet Launcher
 
-<p align="center">
-  <img src="assets/loomlet-intro.gif" alt="Loomlet Launcher — Minecraft Fabric launcher" width="100%" />
-</p>
+**Loomlet Launcher** — лаунчер для Minecraft с Fabric, который помогает подготовить Java и игровые файлы, проверить ник и запустить клиент через Gradle.
+
+> Запускай Minecraft. Loomlet позаботится о подготовке.
 
 ## Возможности
 
@@ -56,6 +56,12 @@ py launcher\main.py
 - `files-gradle/` — проект Fabric/Gradle, который лаунчер загружает в `C:\loomlet\files-gradle`.
 - `requirements.txt` — Python-зависимости для запуска исходного кода.
 - `.github/workflows/build.yml` — автоматическая сборка проекта Fabric в GitHub Actions.
+
+## Сайт проекта
+
+Исходный код сайта находится в `index.html`. После включения GitHub Pages сайт будет доступен по адресу:
+
+`https://kirill638849776.github.io/loomlet-launcher/`
 
 ## Лицензия
 
