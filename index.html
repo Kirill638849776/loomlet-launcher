@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080b13">
+  <meta name="description" content="Loomlet Launcher — простой запуск Minecraft Fabric с автоматической подготовкой Java и игровых файлов.">
+  <title>Loomlet — Minecraft Fabric Launcher</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080b13;--panel:#101725;--muted:#9ba9bd;--text:#f4f7fb;--blue:#69a8ff;--cyan:#5ce1d4;--line:rgba(177,204,240,.13)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+    a{color:inherit;text-decoration:none}.noise{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E")}
+    .ambient{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 50% -15%,rgba(47,103,181,.24),transparent 55%),linear-gradient(180deg,#090e19,#080b13 70%)}
+    .orb{position:absolute;width:480px;height:480px;border-radius:50%;filter:blur(90px);opacity:.2;animation:drift 18s ease-in-out infinite alternate}.orb.one{background:#216bd6;top:8%;left:-230px}.orb.two{background:#12a99c;right:-260px;top:48%;animation-delay:-8s}
+    @keyframes drift{to{transform:translate3d(80px,50px,0) scale(1.15)}}@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}@keyframes pulse{50%{box-shadow:0 0 0 9px rgba(92,225,212,0)}}
+    .wrap{width:min(1120px,calc(100% - 40px));margin:auto}.nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+    .brand{display:flex;gap:12px;align-items:center;font-weight:800;letter-spacing:.13em}.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#8bc4ff,#3974dc 58%,#1855a7);box-shadow:0 8px 30px #347fe54a;color:#071322;font-size:21px;font-weight:950}
+    .navlinks{display:flex;gap:30px;color:#aab8ca;font-size:14px}.navlinks a{transition:color .2s}.navlinks a:hover{color:white}.nav-cta,.button{border:1px solid rgba(126,180,255,.35);background:rgba(69,131,222,.13);padding:11px 17px;border-radius:12px;font-size:14px;font-weight:700;transition:transform .2s,border-color .2s,background .2s}.nav-cta:hover,.button:hover{transform:translateY(-3px);border-color:#79b8ff;background:rgba(69,131,222,.24)}
+    .hero{min-height:670px;display:grid;grid-template-columns:1.04fr .96fr;align-items:center;gap:35px;padding:85px 0 100px}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:#9ebde7;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:#101b2b99}.dot{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 13px var(--cyan);animation:pulse 2s infinite}
+    h1{font-size:clamp(48px,6.6vw,82px);line-height:.99;letter-spacing:-.065em;margin:24px 0 22px;max-width:680px}h1 span{background:linear-gradient(100deg,#a8d1ff 10%,#65a5ff 55%,#5ce1d4);background-clip:text;color:transparent}
+    .lead{max-width:540px;color:#a8b5c8;font-size:18px;line-height:1.7}.actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:31px}.button.primary{background:linear-gradient(110deg,#5b9df4,#3974d8);border-color:transparent;color:#071321;box-shadow:0 10px 35px #3974d833}.button.secondary{background:#ffffff08;border-color:var(--line)}
+    .meta{display:flex;gap:23px;margin-top:34px;color:#8191a8;font-size:12px}.meta strong{display:block;color:#e3edf9;font-size:14px;margin-bottom:4px}
+    .visual{position:relative;min-height:420px;display:grid;place-items:center;perspective:1000px}.halo{position:absolute;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(60,139,244,.24),rgba(40,113,190,.05) 55%,transparent 70%);filter:blur(12px);animation:breathe 5s ease-in-out infinite alternate}@keyframes breathe{to{transform:scale(1.17);opacity:.65}}
+    .device{position:relative;width:min(100%,440px);padding:20px;border:1px solid rgba(160,199,255,.25);border-radius:23px;background:linear-gradient(145deg,rgba(24,38,59,.95),rgba(9,15,26,.94));box-shadow:0 35px 100px #0009, inset 0 1px #ffffff18;transform:rotateY(-10deg) rotateX(5deg);animation:float 7s ease-in-out infinite}
+    @keyframes float{50%{transform:translateY(-13px) rotateY(-7deg) rotateX(3deg)}}
+    .windowbar{display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line);padding-bottom:15px;color:#8293aa;font-size:11px}.windowbar i{width:7px;height:7px;border-radius:50%;background:#ff7777}.windowbar i:nth-child(2){background:#ffc76d}.windowbar i:nth-child(3){background:#66d7a1}.windowbar span{margin-left:auto}
+    .screen-title{font-size:22px;font-weight:850;letter-spacing:.12em;margin:25px 0 5px}.screen-sub{color:#8193ab;font-size:11px;margin-bottom:25px}.field{padding:13px 14px;border:1px solid #2c405b;border-radius:10px;color:#8295af;font-size:12px;margin:9px 0;background:#0a1220}.play{margin-top:16px;text-align:center;padding:14px;border-radius:10px;background:linear-gradient(100deg,#4c94f2,#56c8c0);color:#061322;font-weight:900;letter-spacing:.12em;font-size:12px}.status{display:flex;justify-content:space-between;color:#91a5bd;font-size:10px;margin-top:18px}.status b{color:#68dfbd}
+    .float-tag{position:absolute;padding:12px 15px;border:1px solid var(--line);border-radius:13px;background:#111d2bd9;backdrop-filter:blur(12px);font-size:12px;color:#c5d5e9;box-shadow:0 15px 40px #0005}.tag-a{top:47px;right:-5px}.tag-b{bottom:42px;left:-15px}.float-tag strong{color:#70e1ce}
+    section.content{padding:90px 0;border-top:1px solid var(--line)}.section-head{max-width:650px;margin-bottom:36px}.kicker{color:#66cfc9;font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:800}.section-head h2{font-size:clamp(32px,4vw,48px);letter-spacing:-.045em;margin:13px 0}.section-head p{color:var(--muted);line-height:1.7}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{padding:25px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#121d2cbb,#0d1420bb);min-height:200px;transition:transform .25s,border-color .25s,background .25s}.card:hover{transform:translateY(-7px);border-color:#6daeff66;background:linear-gradient(145deg,#172940,#101b2a)}.card-icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#438de526;color:#8dc2ff;font-size:20px;margin-bottom:20px}.card h3{margin:0 0 10px;font-size:18px}.card p{margin:0;color:#9aaac0;font-size:14px;line-height:1.65}
+    .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.step{padding:22px;border-top:1px solid #477bb4;border-radius:0 0 14px 14px;background:linear-gradient(180deg,#14223888,transparent)}.num{color:#6caeff;font-size:12px;letter-spacing:.1em}.step h3{font-size:16px;margin:15px 0 8px}.step p{font-size:13px;color:#95a5ba;line-height:1.6;margin:0}
+    .cta{display:flex;align-items:center;justify-content:space-between;gap:25px;padding:34px;border:1px solid #6daeff40;border-radius:22px;background:radial-gradient(ellipse at 85% 50%,#2764a933,transparent 55%),#111b2a}.cta h2{margin:0 0 9px;font-size:27px}.cta p{margin:0;color:#9cacc1;line-height:1.6}
+    footer{padding:32px 0 45px;color:#728198;font-size:12px;display:flex;justify-content:space-between;gap:15px;border-top:1px solid var(--line);margin-top:85px}
+    .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}.reveal.visible{opacity:1;transform:none}.reveal.delay1{transition-delay:.1s}.reveal.delay2{transition-delay:.2s}
+    @media(max-width:850px){.hero{grid-template-columns:1fr;padding:70px 0}.visual{min-height:390px}.grid{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.navlinks{gap:15px}}
+    @media(max-width:560px){.wrap{width:min(100% - 28px,1120px)}.nav{height:70px}.navlinks{display:none}.nav-cta{padding:9px 12px}.hero{padding:55px 0 70px;gap:15px}.lead{font-size:16px}.visual{min-height:350px}.device{padding:15px}.tag-a{right:0;top:18px}.tag-b{left:0;bottom:15px}.grid,.steps{grid-template-columns:1fr}.content{padding:65px 0!important}.cta{align-items:flex-start;flex-direction:column;padding:25px}footer{flex-direction:column}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+  </style>
+</head>
+<body>
+  <div class="ambient"><div class="orb one"></div><div class="orb two"></div></div><div class="noise"></div>
+  <header class="wrap nav">
+    <a class="brand" href="#top"><span class="logo">L</span><span>LOOMLET</span></a>
+    <nav class="navlinks"><a href="#features">Возможности</a><a href="#how">Как работает</a><a href="#about">О проекте</a></nav>
+    <a class="nav-cta" href="https://github.com/Kirill638849776/loomlet-launcher" target="_blank" rel="noreferrer">GitHub ↗</a>
+  </header>
+  <main id="top">
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="dot"></span> MINECRAFT FABRIC LAUNCHER</div>
+        <h1>Твой мир.<br><span>Твой запуск.</span></h1>
+        <p class="lead">Loomlet помогает подготовить Java и игровые файлы, проверить ник и запустить Minecraft Fabric — без ручной настройки Gradle.</p>
+        <div class="actions"><a class="button primary" href="https://github.com/Kirill638849776/loomlet-launcher" target="_blank" rel="noreferrer">Открыть проект <span aria-hidden="true">↗</span></a><a class="button secondary" href="#features">Изучить возможности ↓</a></div>
+        <div class="meta"><div><strong>Java 25</strong>Подготовка среды</div><div><strong>Fabric</strong>Игровой клиент</div><div><strong>Windows</strong>10 / 11</div></div>
+      </div>
+      <div class="visual" aria-label="Иллюстрация интерфейса Loomlet Launcher">
+        <div class="halo"></div>
+        <div class="device">
+          <div class="windowbar"><i></i><i></i><i></i><span>LOOMLET / LAUNCHER</span></div>
+          <div class="screen-title">LOOMLET</div><div class="screen-sub">MINECRAFT FABRIC LAUNCHER</div>
+          <div class="field">Версия Minecraft <b style="float:right;color:#dceaff">26.3</b></div>
+          <div class="field">Ник игрока <b style="float:right;color:#dceaff">Player_01</b></div>
+          <div class="play">▶ &nbsp; ИГРАТЬ</div>
+          <div class="status"><span>Состояние</span><b>● ГОТОВ К ЗАПУСКУ</b></div>
+        </div>
+        <div class="float-tag tag-a">☕ <strong>Java 25</strong> готова</div><div class="float-tag tag-b">▦ Игровые файлы <strong>подготовлены</strong></div>
+      </div>
+    </div>
+    <section class="content" id="features"><div class="wrap">
+      <div class="section-head reveal"><div class="kicker">Возможности</div><h2>Всё необходимое. Ничего лишнего.</h2><p>Лаунчер берёт на себя подготовительные шаги и оставляет тебе главное — запуск игры.</p></div>
+      <div class="grid">
+        <article class="card reveal"><div class="card-icon">☕</div><h3>Java 25</h3><p>Проверка установленной Java и возможность установить Microsoft OpenJDK 25 через WinGet.</p></article>
+        <article class="card reveal delay1"><div class="card-icon">▧</div><h3>Подготовка файлов</h3><p>Загрузка проекта Gradle из репозитория в отдельную папку на компьютере.</p></article>
+        <article class="card reveal delay2"><div class="card-icon">◇</div><h3>Minecraft Fabric</h3><p>Запуск игрового клиента через Gradle с автоматической загрузкой нужных зависимостей.</p></article>
+        <article class="card reveal"><div class="card-icon">⌁</div><h3>Проверка ника</h3><p>Проверка игрового ника перед запуском: от 3 до 16 символов.</p></article>
+        <article class="card reveal delay1"><div class="card-icon">▤</div><h3>Консоль и журнал</h3><p>Вывод сообщений Gradle и быстрый доступ к игровому журналу.</p></article>
+        <article class="card reveal delay2"><div class="card-icon">■</div><h3>Управление игрой</h3><p>Остановка запущенного процесса и быстрый переход к папкам игры и модов.</p></article>
+      </div>
+    </div></section>
+    <section class="content" id="how"><div class="wrap">
+      <div class="section-head reveal"><div class="kicker">Быстрый старт</div><h2>От установки до игры — несколько шагов.</h2><p>При первом запуске Loomlet проверит компоненты и поможет подготовить рабочую папку.</p></div>
+      <div class="steps">
+        <div class="step reveal"><div class="num">01 / УСТАНОВКА</div><h3>Запусти лаунчер</h3><p>Открой готовую сборку Loomlet Launcher и нажми «Установить».</p></div>
+        <div class="step reveal delay1"><div class="num">02 / ПРОВЕРКА</div><h3>Подготовь компоненты</h3><p>Установи Java, если она ещё не найдена, и загрузи файлы Gradle.</p></div>
+        <div class="step reveal delay2"><div class="num">03 / ПРОФИЛЬ</div><h3>Введи ник</h3><p>Укажи игровой ник, используя латинские буквы, цифры и подчёркивание.</p></div>
+        <div class="step reveal"><div class="num">04 / ЗАПУСК</div><h3>Нажми «Играть»</h3><p>Дождись завершения первой загрузки — она может занять несколько минут.</p></div>
+      </div>
+    </div></section>
+    <section class="content" id="about"><div class="wrap">
+      <div class="cta reveal"><div><h2>Готов попробовать Loomlet?</h2><p>Исходный код, инструкции и изменения проекта доступны на GitHub.</p></div><a class="button primary" href="https://github.com/Kirill638849776/loomlet-launcher" target="_blank" rel="noreferrer">Перейти на GitHub ↗</a></div>
+    </div></section>
+  </main>
+  <footer class="wrap"><span>© 2026 Loomlet Launcher</span><span>Создано для Minecraft Fabric · <a href="https://github.com/Kirill638849776/loomlet-launcher">GitHub</a></span></footer>
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>
