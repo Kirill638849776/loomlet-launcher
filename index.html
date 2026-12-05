@@ -59,11 +59,38 @@
     @media(hover:none){#snow-brush{display:none!important}}
     @media(max-width:560px){.snow-toggle{right:12px;bottom:12px;padding:10px 13px}}
 
-  </style>
+  
+    .real-window{width:min(100%,520px);padding:13px;border-radius:17px}
+    .launcher-layout{display:grid;grid-template-columns:42% 58%;gap:10px;padding-top:12px;min-height:320px}
+    .launcher-side{position:relative;padding:8px 9px 28px;border-radius:10px;background:#111b29;border:1px solid #293b53}
+    .app-name{font-size:22px;font-weight:900;letter-spacing:.13em;text-align:center;margin-top:3px}
+    .app-sub{text-align:center;color:#8395ad;font-size:8px;margin:2px 0 15px}
+    .launcher-side label{display:block;color:#aabbd0;font-size:9px;margin:9px 0 4px}
+    .ui-select,.ui-input{height:25px;border:1px solid #40536b;border-radius:6px;background:#0a1320;padding:5px 7px;font-size:9px;color:#dceaff}
+    .ui-select span{float:right}.ui-play{margin-top:11px;text-align:center;padding:9px 3px;border-radius:6px;background:#2478c7;color:white;font-size:10px;font-weight:900;letter-spacing:.08em}
+    .ui-stop{margin-top:5px;text-align:center;padding:7px 2px;border-radius:6px;background:#7d3036;color:#ffe8e8;font-size:8px;font-weight:800}
+    .ui-small{font-size:7px;color:#c0ccda;background:#263344;border-radius:5px;padding:6px;margin-top:5px}
+    .ui-ready{position:absolute;bottom:8px;left:10px;color:#69d8ad;font-size:8px}
+    .launcher-console{border:1px solid #293b53;border-radius:10px;background:#080e17;padding:12px 10px;min-width:0}
+    .launcher-console>b{font-size:10px;color:#dceaff;display:block;padding-bottom:10px;border-bottom:1px solid #263448}
+    .terminal-lines{display:flex;flex-direction:column;gap:12px;padding-top:15px;color:#8296b1;font:9px/1.35 Consolas,monospace;overflow:hidden}
+    .terminal-lines span:first-child{color:#8ec4ff}.terminal-lines .ok{color:#69d8ad}.cursor-line{animation:blink 1s steps(2) infinite;color:#dceaff}
+    @keyframes blink{50%{opacity:0}}
+    .intro-orbit{width:126px;height:126px;margin:0 auto 20px;position:relative;display:grid;place-items:center}
+    .intro-orbit:before,.intro-orbit:after{content:"";position:absolute;inset:0;border:1px solid #6faeff55;border-radius:50%;animation:orbit-pulse 3s ease-in-out infinite}
+    .intro-orbit:after{inset:12px;animation-delay:-1.5s}
+    .intro-orbit i{position:absolute;width:6px;height:6px;border-radius:50%;background:#c9ecff;box-shadow:0 0 15px #8acbff}
+    .intro-orbit i:nth-of-type(1){top:4px;left:59px}.intro-orbit i:nth-of-type(2){right:8px;bottom:25px}.intro-orbit i:nth-of-type(3){left:8px;bottom:25px}
+    @keyframes orbit-pulse{50%{transform:scale(1.13);opacity:.35}}
+    .intro-loading{margin-top:22px;color:#8daacb;font-size:9px;letter-spacing:.16em}.intro-loading span{color:#bfe4ff;margin-left:10px}
+    #intro-skip{margin-top:25px;background:transparent;border:0;color:#9eb6d3;font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.12em;cursor:pointer;padding:9px}
+    #intro-skip:hover{color:white}
+    @media(max-width:560px){.launcher-layout{grid-template-columns:1fr 1fr;gap:6px}.launcher-side{padding:7px 6px 25px}.launcher-console{padding:9px 7px}.ui-small{font-size:6px}.terminal-lines{font-size:7px}}
+\n  </style>
 </head>
 <body>
   <div id="loomlet-intro" aria-label="Loomlet Launcher">
-    <div class="intro-inner"><div class="intro-mark">L</div><div class="intro-name">LOOMLET</div><div class="intro-caption">MINECRAFT FABRIC LAUNCHER</div><div class="intro-line"></div></div>
+    <div class="intro-inner"><div class="intro-orbit"><div class="intro-mark">L</div><i></i><i></i><i></i></div><div class="intro-name">LOOMLET</div><div class="intro-caption">MINECRAFT FABRIC LAUNCHER</div><div class="intro-loading">ИНИЦИАЛИЗАЦИЯ ЗИМНЕГО МИРА <span>10 SEC</span></div><div class="intro-line"></div><button id="intro-skip" type="button">ПРОПУСТИТЬ ИНТРО →</button></div>
   </div>
   <div class="ambient"><div class="orb one"></div><div class="orb two"></div></div><div class="noise"></div>
   <button class="snow-toggle" id="snow-toggle" type="button" aria-pressed="true" aria-label="Выключить снег"><span class="snow-icon">❄</span><span>СНЕГ ВКЛ</span></button>
@@ -79,18 +106,23 @@
         <div class="eyebrow"><span class="dot"></span> MINECRAFT FABRIC LAUNCHER</div>
         <h1>Твой мир.<br><span>Твой запуск.</span></h1>
         <p class="lead">Loomlet помогает подготовить Java и игровые файлы, проверить ник и запустить Minecraft Fabric — без ручной настройки Gradle.</p>
-        <div class="actions"><a class="button primary" href="https://github.com/Kirill638849776/loomlet-launcher" target="_blank" rel="noreferrer">Открыть проект <span aria-hidden="true">↗</span></a><a class="button secondary" href="#features">Изучить возможности ↓</a></div>
+        <div class="actions"><a class="button primary" href="https://github.com/Kirill638849776/loomlet-launcher/releases/download/beta/Loomlet-Launcher-Setup.exe">⬇ Скачать Loomlet</a><a class="button secondary" href="#features">Изучить возможности ↓</a></div>
         <div class="meta"><div><strong>Java 25</strong>Подготовка среды</div><div><strong>Fabric</strong>Игровой клиент</div><div><strong>Windows</strong>10 / 11</div></div>
       </div>
       <div class="visual" aria-label="Иллюстрация интерфейса Loomlet Launcher">
         <div class="halo"></div>
-        <div class="device">
-          <div class="windowbar"><i></i><i></i><i></i><span>LOOMLET / LAUNCHER</span></div>
-          <div class="screen-title">LOOMLET</div><div class="screen-sub">MINECRAFT FABRIC LAUNCHER</div>
-          <div class="field">Версия Minecraft <b style="float:right;color:#dceaff">26.3</b></div>
-          <div class="field">Ник игрока <b style="float:right;color:#dceaff">Player_01</b></div>
-          <div class="play">▶ &nbsp; ИГРАТЬ</div>
-          <div class="status"><span>Состояние</span><b>● ГОТОВ К ЗАПУСКУ</b></div>
+        <div class="device real-window">
+          <div class="windowbar"><i></i><i></i><i></i><span>Loomlet Launcher</span></div>
+          <div class="launcher-layout">
+            <aside class="launcher-side"><div class="app-name">LOOMLET</div><div class="app-sub">Minecraft Fabric Launcher</div>
+              <label>Версия Minecraft</label><div class="ui-select">26.3 <span>⌄</span></div>
+              <label>Ник игрока</label><div class="ui-input">Player_01</div>
+              <div class="ui-play">▶ &nbsp; ИГРАТЬ</div><div class="ui-stop">ВЫКЛЮЧИТЬ ИГРУ</div>
+              <div class="ui-small">📁 Открыть папку с модами</div><div class="ui-small">📂 Открыть папку игры</div><div class="ui-small">📜 Открыть лог игры</div><div class="ui-small">🔄 Перезагрузить файлы Gradle</div>
+              <div class="ui-ready">● Готов к запуску</div>
+            </aside>
+            <section class="launcher-console"><b>Консоль Gradle / Minecraft</b><div class="terminal-lines"><span>LOOMLET LAUNCHER</span><span>Проверка конфигурации...</span><span class="ok">✓ Java 25 обнаружена</span><span class="ok">✓ Файлы Gradle найдены</span><span>Подготовка игрового клиента</span><span class="cursor-line">_</span></div></section>
+          </div>
         </div>
         <div class="float-tag tag-a">☕ <strong>Java 25</strong> готова</div><div class="float-tag tag-b">▦ Игровые файлы <strong>подготовлены</strong></div>
       </div>
@@ -116,7 +148,7 @@
       </div>
     </div></section>
     <section class="content" id="about"><div class="wrap">
-      <div class="cta reveal"><div><h2>Готов попробовать Loomlet?</h2><p>Исходный код, инструкции и изменения проекта доступны на GitHub.</p></div><a class="button primary" href="https://github.com/Kirill638849776/loomlet-launcher" target="_blank" rel="noreferrer">Перейти на GitHub ↗</a></div>
+      <div class="cta reveal"><div><h2>Готов попробовать Loomlet?</h2><p>Скачай beta-установщик и запусти лаунчер на Windows.</p></div><a class="button primary" href="https://github.com/Kirill638849776/loomlet-launcher/releases/download/beta/Loomlet-Launcher-Setup.exe">⬇ Скачать установщик</a></div>
     </div></section>
   </main>
   <footer class="wrap"><span>© 2026 Loomlet Launcher</span><span>Создано для Minecraft Fabric · <a href="https://github.com/Kirill638849776/loomlet-launcher">GitHub</a></span></footer>
@@ -137,8 +169,9 @@
       const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const intro = document.getElementById('loomlet-intro');
       if (!reduceMotion && intro) {
-        window.setTimeout(() => intro.classList.add('done'), 1750);
-        window.setTimeout(() => intro.remove(), 2700);
+        const finishIntro = () => { intro.classList.add('done'); window.setTimeout(() => intro.remove(), 900); };
+        window.setTimeout(finishIntro, 10000);
+        document.getElementById('intro-skip')?.addEventListener('click', finishIntro);
       }
 
       const button = document.getElementById('snow-toggle');
@@ -150,8 +183,8 @@
       document.body.appendChild(canvas);
       const ctx = canvas.getContext('2d', { alpha: true });
       const brush = document.getElementById('snow-brush');
-      const selector = '.device,.card,.card-icon,.float-tag,.cta,.step,.logo,.field,.play,.button,.nav-cta,.eyebrow,.nav,.windowbar,.status';
-      const surfaces = Array.from(document.querySelectorAll(selector)).map(el => ({el, depth: 4.2, seen: false}));
+      const selector = '.device,.card,.cta,.step';
+      const surfaces = Array.from(document.querySelectorAll(selector)).map(el => ({el, depth: 2.4, seen: true}));
       const flakes = [], particles = [];
       const count = Math.min(170, Math.max(100, Math.round(window.innerWidth / 7)));
       let width=0,height=0,dpr=1,last=0,enabled=true;
@@ -219,13 +252,12 @@
           const r=s.el.getBoundingClientRect();
           if(r.bottom< -25||r.top>height+20||r.width<24) continue;
           // Give every object a visible dusting on its first appearance.
-          if(!s.seen){s.depth=Math.max(s.depth,4.2);s.seen=true;}
-          if(gust<=0) s.depth=Math.min(15,s.depth+dt*.22);
+          if(gust<=0) s.depth=Math.min(6,s.depth+dt*.12);
           else s.depth=Math.max(0,s.depth-dt*(2.2+gust*3));
           if(s.depth<.25) continue;
-          const inset=Math.min(13,r.width*.07),l=r.left+inset,rr=r.right-inset;
+          const inset=Math.min(10,r.width*.035),l=r.left+inset,rr=r.right-inset;
           if(rr<=l) continue;
-          const d=s.depth, y=r.top+1, w=rr-l;
+          const d=Math.min(s.depth,3.2), y=r.top+2, w=rr-l;
           ctx.save();
           ctx.shadowColor='rgba(190,225,255,.32)';ctx.shadowBlur=5;
           ctx.fillStyle='rgba(239,248,255,.94)';
@@ -285,7 +317,7 @@
         button.setAttribute('aria-label',enabled?'Выключить снег':'Включить снег');
         button.querySelector('span:last-child').textContent=enabled?'СНЕГ ВКЛ':'СНЕГ ВЫКЛ';
         if(!enabled){surfaces.forEach(s=>s.depth=0);particles.length=0;ctx.clearRect(0,0,width,height);}
-        else surfaces.forEach(s=>{s.depth=Math.max(s.depth,4.2);});
+        else surfaces.forEach(s=>{s.depth=Math.max(s.depth,2.4);});
       });
       requestAnimationFrame(frame);
     })();
