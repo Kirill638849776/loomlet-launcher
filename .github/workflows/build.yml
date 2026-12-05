@@ -1,0 +1,50 @@
+name: Build Fabric project
+
+on:
+  push:
+    paths:
+      - "files-gradle/**"
+      - ".github/workflows/build.yml"
+  pull_request:
+    paths:
+      - "files-gradle/**"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Loomlet mod
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+        with:
+          gradle-wrapper-path: files-gradle/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Set up Microsoft JDK 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: microsoft
+          java-version: "25"
+
+      - name: Make Gradle wrapper executable
+        working-directory: files-gradle
+        run: chmod +x ./gradlew
+
+      - name: Build
+        working-directory: files-gradle
+        run: ./gradlew build
+
+      - name: Upload build artifacts
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: loomlet-fabric-build
+          path: files-gradle/build/libs/
+          if-no-files-found: error
