@@ -1,43 +1,53 @@
 # Loomlet Launcher
 
-**Простой и красивый лаунчер для Minecraft Fabric.**  
-Запускает игру в один клик — без лишней возни.
+**Loomlet Launcher** — лаунчер Minecraft с Fabric для Windows 10 и Windows 11. Он подготавливает Java и игровые файлы, запускает клиент и показывает журнал Gradle/Minecraft.
 
-![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![Windows](https://img.shields.io/badge/windows-10%2F11-0078D4)
-![License](https://img.shields.io/badge/license-MIT-green)
+## Возможности
 
----
+- Проверяет наличие Microsoft OpenJDK 25 и предлагает установить его через WinGet.
+- Загружает игровой проект Gradle из этого репозитория в `C:\loomlet\files-gradle`.
+- Запускает Minecraft Fabric через Gradle.
+- Проверяет ник игрока перед запуском.
+- Показывает вывод Gradle и предоставляет быстрый доступ к папке модов и игровому журналу.
+- Позволяет остановить запущенный игровой процесс.
 
-## Что это
+## Требования
 
-Loomlet Launcher — это небольшая программа, которая запускает Minecraft с модами Fabric.  
-Она сама проверяет, всё ли готово к игре, и помогает, если чего-то не хватает.
+- Windows 10 или Windows 11.
+- Python 3.10 или новее.
+- Интернет для установки Java и загрузки игровых зависимостей.
+- WinGet для автоматической установки Microsoft OpenJDK 25.
 
-## Что умеет
+## Установка и запуск
 
-- 🎮 Запускает Minecraft через `gradlew runClient`
-- ☕ Ставит Java 25, если её нет
-- 📦 Скачивает файлы Gradle с GitHub
-- 🛑 Выключает игру одной кнопкой
-- 📜 Показывает лог игры прямо в окне
-- ⌨️ `Enter` — играть, `Escape` — выйти
+Открой PowerShell в корневой папке репозитория и выполни:
 
-## Как играть
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python launcher\main.py
+```
 
-1. Скачай репозиторий и запусти `python main.py`
-2. Нажми «УСТАНОВИТЬ»
-3. Дождись, пока Java и Gradle станут зелёными
-4. Введи ник → «ИГРАТЬ»
+При первом запуске нажми **УСТАНОВИТЬ**. Затем на экране проверки установи Java, если она отсутствует, и скачай игровые файлы Gradle. Когда компоненты будут готовы, введи игровой ник и нажми **ИГРАТЬ**.
 
-## Где моды
+> Лаунчер хранит игровой проект в `C:\loomlet\files-gradle`. Для установки в этот каталог текущей учётной записи Windows нужны права на запись в `C:\loomlet`.
 
-Папка `files-gradle/run/mods` — кидай туда `.jar` файлы модов.
+## Моды и журналы
+
+- Моды Fabric: `C:\loomlet\files-gradle\run\mods`.
+- Игровой журнал: `C:\loomlet\files-gradle\run\logs\latest.log`.
+
+Каталог `run` создаётся самой игровой средой. Игровые журналы, настройки и кэш игроков не хранятся в Git.
+
+## Структура репозитория
+
+- `launcher/main.py` — приложение лаунчера.
+- `files-gradle/` — проект Fabric/Gradle, который лаунчер загружает в `C:\loomlet\files-gradle`.
+- `requirements.txt` — Python-зависимости.
+- `.github/workflows/build.yml` — автоматическая сборка проекта Fabric в GitHub Actions.
 
 ## Лицензия
 
-MIT. Делай что хочешь.
-
----
-
-**Приятной игры!** 🎮
+Проект распространяется по лицензии MIT. Полный текст находится в файле [LICENSE](LICENSE).
