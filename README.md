@@ -1,8 +1,8 @@
 # Loomlet Launcher
 
-**Loomlet Launcher** — это простой лаунчер для Minecraft с Fabric, созданный для удобного запуска игры без необходимости вручную настраивать игровой проект. Лаунчер помогает подготовить Java и игровые файлы, проверить игровой ник и запустить клиент через Gradle. Все основные игровые файлы размещаются в отдельной папке `C:\loomlet`.
-
-**Запускай Minecraft. Loomlet позаботится о подготовке.**
+<p align="center">
+  <img src="assets/loomlet-intro.svg" alt="Loomlet Launcher — Minecraft Fabric launcher" width="100%" />
+</p>
 
 ## Возможности
 
