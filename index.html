@@ -42,6 +42,10 @@
     .snow-toggle:hover{transform:translateY(-3px);border-color:#9bd4ff;background:rgba(25,48,75,.94)}
     .snow-toggle .snow-icon{font-size:17px;color:#bce4ff}
     .snow-toggle[aria-pressed="false"]{opacity:.72}
+    #snow-brush{position:fixed;left:0;top:0;width:54px;height:54px;border:1px solid rgba(226,245,255,.8);border-radius:50%;display:none;align-items:center;justify-content:center;pointer-events:none;z-index:10;color:#eaf7ff;background:radial-gradient(circle,rgba(190,229,255,.22),rgba(90,160,220,.06) 65%,transparent 70%);box-shadow:0 0 24px #a9dfff55;transform:translate(-50%,-50%);font-size:22px}
+    body.snow-brushing{cursor:crosshair}
+    body.snow-brushing #snow-brush{display:flex}
+    @media(hover:none){#snow-brush{display:none!important}}
     @media(max-width:560px){.snow-toggle{right:12px;bottom:12px;padding:10px 13px}}
 
   </style>
@@ -49,6 +53,7 @@
 <body>
   <div class="ambient"><div class="orb one"></div><div class="orb two"></div></div><div class="noise"></div>
   <button class="snow-toggle" id="snow-toggle" type="button" aria-pressed="true" aria-label="Выключить снег"><span class="snow-icon">❄</span><span>СНЕГ ВКЛ</span></button>
+  <div id="snow-brush" aria-hidden="true">✧</div>
   <header class="wrap nav">
     <a class="brand" href="#top"><span class="logo">L</span><span>LOOMLET</span></a>
     <nav class="navlinks"><a href="#features">Возможности</a><a href="#how">Как работает</a><a href="#about">О проекте</a></nav>
@@ -128,10 +133,12 @@
       canvas.setAttribute('aria-hidden', 'true');
       document.body.appendChild(canvas);
       const ctx = canvas.getContext('2d', { alpha: true });
-      const surfaces = Array.from(document.querySelectorAll('.device,.card,.float-tag,.cta,.step,.logo'))
-        .map((el) => ({ el, depth: 0, cooldown: Math.random() * 3 }));
+      const surfaces = Array.from(document.querySelectorAll('.device,.card,.float-tag,.cta,.step,.logo,.field,.play,.button,.nav-cta,.eyebrow,.snow-toggle'))
+        .map((el) => ({ el, depth: 0 }));
       const flakes = [];
       const gustParticles = [];
+      const brush = document.getElementById('snow-brush');
+      let pointer = { x: -1000, y: -1000 }, brushing = false;
       const count = Math.min(115, Math.max(65, Math.round(window.innerWidth / 10)));
       let width = 0, height = 0, dpr = 1, last = 0, elapsed = 0;
       let enabled = true, gust = 0, nextGust = 10 + Math.random() * 8;
@@ -167,8 +174,23 @@
           const right = r.right - Math.min(15, r.width * .08);
           if (right <= left) continue;
 
-          if (gust <= 0) s.depth = Math.min(8, s.depth + dt * .34);
+          if (gust <= 0) s.depth = Math.min(13, s.depth + dt * .72);
           else s.depth = Math.max(0, s.depth - dt * (3.4 + gust * 3.8));
+
+          // A dragged pointer acts like a soft snow brush along the object's top edge.
+          if (brushing && s.depth > .15) {
+            const bx = Math.max(left, Math.min(right, pointer.x));
+            const dx = Math.abs(pointer.x - bx);
+            const dy = Math.abs(pointer.y - (r.top - s.depth * .35));
+            if (dx < 58 && dy < 42) {
+              const strength = Math.max(0, 1 - Math.hypot(dx, dy) / 72);
+              const swept = Math.min(s.depth, strength * dt * 30 + .18);
+              s.depth = Math.max(0, s.depth - swept);
+              if (Math.random() < .7 && swept > .12) {
+                gustParticles.push({x:bx,y:r.top-s.depth*.3,vx:(Math.random()-.5)*100,vy:-25-Math.random()*65,life:.35+Math.random()*.35});
+              }
+            }
+          }
 
           if (s.depth < .35) continue;
           const d = s.depth;
@@ -251,6 +273,26 @@
       for (let i=0;i<count;i++) flakes.push(makeFlake());
       resize();
       window.addEventListener('resize', resize, {passive:true});
+      window.addEventListener('pointermove', (event) => {
+        pointer.x = event.clientX;
+        pointer.y = event.clientY;
+        brush.style.left = pointer.x + 'px';
+        brush.style.top = pointer.y + 'px';
+      }, {passive:true});
+      window.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'mouse' && event.button === 0) {
+          brushing = true;
+          document.body.classList.add('snow-brushing');
+        }
+      });
+      window.addEventListener('pointerup', () => {
+        brushing = false;
+        document.body.classList.remove('snow-brushing');
+      });
+      window.addEventListener('pointercancel', () => {
+        brushing = false;
+        document.body.classList.remove('snow-brushing');
+      });
       button.addEventListener('click', () => {
         enabled = !enabled;
         button.setAttribute('aria-pressed', String(enabled));
