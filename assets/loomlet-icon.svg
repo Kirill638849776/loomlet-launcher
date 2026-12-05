@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="t d">
+<title id="t">Loomlet icon</title><desc id="d">A crisp pixel-inspired L mark in a glowing teal and blue rounded square.</desc>
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#65f0c8"/><stop offset="1" stop-color="#4d83ff"/></linearGradient><linearGradient id="s" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#203d5c"/><stop offset="1" stop-color="#0b1728"/></linearGradient><filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+<rect x="28" y="28" width="200" height="200" rx="54" fill="#4d9dff" opacity=".22" filter="url(#sh)"/>
+<rect x="24" y="24" width="208" height="208" rx="52" fill="url(#g)"/>
+<rect x="43" y="43" width="170" height="170" rx="39" fill="url(#s)" stroke="#d8fff5" stroke-opacity=".22" stroke-width="2"/>
+<path d="M78 75h101v27H111v48h67v27H78z" fill="url(#g)"/>
+<path d="M146 124h33v53h-33z" fill="#eafffb"/>
+<path d="M62 61l7-12M190 195l8-12" stroke="#fff" stroke-opacity=".7" stroke-width="5" stroke-linecap="round"/>
+</svg>

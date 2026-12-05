@@ -1,7 +1,7 @@
 # Loomlet Launcher
 
 <p align="center">
-  <img src="assets/loomlet-intro.svg" alt="Loomlet Launcher — Minecraft Fabric launcher" width="100%" />
+  <img src="assets/loomlet-intro.gif" alt="Loomlet Launcher — Minecraft Fabric launcher" width="100%" />
 </p>
 
 ## Возможности
