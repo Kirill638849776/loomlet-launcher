@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">Loomlet Launcher</title>
+  <desc id="desc">Лаунчер Minecraft Fabric — простой запуск, автоматическая подготовка и удобное управление.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101827"/>
+      <stop offset="1" stop-color="#172d4b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#62e6c5"/>
+      <stop offset="1" stop-color="#4c8dff"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#4d9dff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#4d9dff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="420" rx="30" fill="url(#bg)"/>
+  <circle cx="1030" cy="70" r="290" fill="url(#glow)"/>
+  <circle cx="1110" cy="350" r="210" fill="url(#glow)" opacity=".55"/>
+  <g opacity=".18" stroke="#9bb9e7" fill="none">
+    <path d="M0 330H1200M0 370H1200M900 0V420M960 0V420M1020 0V420"/>
+  </g>
+  <g transform="translate(82 92)">
+    <rect x="0" y="0" width="116" height="116" rx="28" fill="url(#accent)"/>
+    <path d="M29 34h58v16H47v16h34v16H47v24H29z" fill="#10243a"/>
+    <path d="M72 66h17v40H72z" fill="#10243a"/>
+  </g>
+  <text x="82" y="270" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="68" font-weight="700" letter-spacing="-2">Loomlet Launcher</text>
+  <text x="86" y="318" fill="#b9cbe4" font-family="Arial, Helvetica, sans-serif" font-size="25">Minecraft Fabric — запуск без лишней настройки</text>
+  <g transform="translate(86 350)">
+    <rect width="174" height="38" rx="19" fill="#1e4560" stroke="#4bd8c0" stroke-opacity=".65"/>
+    <circle cx="20" cy="19" r="5" fill="#62e6c5"/>
+    <text x="36" y="25" fill="#d9fff5" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600">ПРОСТОЙ ЗАПУСК</text>
+    <rect x="190" width="184" height="38" rx="19" fill="#203d69" stroke="#6b9eff" stroke-opacity=".65"/>
+    <path d="M209 13l6 6 10-11" fill="none" stroke="#8db8ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="235" y="25" fill="#e1edff" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="600">АВТОПОДГОТОВКА</text>
+  </g>
+  <g transform="translate(900 118)">
+    <rect x="0" y="0" width="210" height="150" rx="18" fill="#0c1728" stroke="#6e9bd0" stroke-opacity=".45"/>
+    <rect x="17" y="18" width="176" height="10" rx="5" fill="#29415f"/>
+    <rect x="17" y="47" width="120" height="8" rx="4" fill="#4c8dff" opacity=".9"/>
+    <rect x="17" y="67" width="154" height="8" rx="4" fill="#62e6c5" opacity=".75"/>
+    <rect x="17" y="87" width="96" height="8" rx="4" fill="#7189aa" opacity=".7"/>
+    <rect x="17" y="116" width="176" height="18" rx="9" fill="#1d3e60"/>
+    <rect x="17" y="116" width="128" height="18" rx="9" fill="url(#accent)"/>
+    <path d="M170 112l8 9-8 9" fill="none" stroke="#d8f6ff" stroke-width="2"/>
+  </g>
+</svg>
