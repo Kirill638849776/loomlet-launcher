@@ -35,10 +35,20 @@
     @media(max-width:850px){.hero{grid-template-columns:1fr;padding:70px 0}.visual{min-height:390px}.grid{grid-template-columns:repeat(2,1fr)}.steps{grid-template-columns:repeat(2,1fr)}.navlinks{gap:15px}}
     @media(max-width:560px){.wrap{width:min(100% - 28px,1120px)}.nav{height:70px}.navlinks{display:none}.nav-cta{padding:9px 12px}.hero{padding:55px 0 70px;gap:15px}.lead{font-size:16px}.visual{min-height:350px}.device{padding:15px}.tag-a{right:0;top:18px}.tag-b{left:0;bottom:15px}.grid,.steps{grid-template-columns:1fr}.content{padding:65px 0!important}.cta{align-items:flex-start;flex-direction:column;padding:25px}footer{flex-direction:column}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+    /* Winter layer: falling snow and soft snow caps on interface surfaces */
+    #snow-layer{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+    .snow-toggle{position:fixed;right:22px;bottom:22px;z-index:9;display:flex;align-items:center;gap:9px;padding:12px 15px;border:1px solid rgba(194,222,255,.25);border-radius:999px;background:rgba(13,24,40,.82);backdrop-filter:blur(16px);color:#eaf5ff;font:700 12px inherit;box-shadow:0 10px 35px #0005;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+    .snow-toggle:hover{transform:translateY(-3px);border-color:#9bd4ff;background:rgba(25,48,75,.94)}
+    .snow-toggle .snow-icon{font-size:17px;color:#bce4ff}
+    .snow-toggle[aria-pressed="false"]{opacity:.72}
+    @media(max-width:560px){.snow-toggle{right:12px;bottom:12px;padding:10px 13px}}
+
   </style>
 </head>
 <body>
   <div class="ambient"><div class="orb one"></div><div class="orb two"></div></div><div class="noise"></div>
+  <button class="snow-toggle" id="snow-toggle" type="button" aria-pressed="true" aria-label="Выключить снег"><span class="snow-icon">❄</span><span>СНЕГ ВКЛ</span></button>
   <header class="wrap nav">
     <a class="brand" href="#top"><span class="logo">L</span><span>LOOMLET</span></a>
     <nav class="navlinks"><a href="#features">Возможности</a><a href="#how">Как работает</a><a href="#about">О проекте</a></nav>
@@ -92,6 +102,7 @@
   </main>
   <footer class="wrap"><span>© 2026 Loomlet Launcher</span><span>Создано для Minecraft Fabric · <a href="https://github.com/Kirill638849776/loomlet-launcher">GitHub</a></span></footer>
   <script>
+    // Reveal sections as they enter the viewport.
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -101,6 +112,157 @@
       });
     }, { threshold: 0.12 });
     document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+
+    // Lightweight canvas snowfall with snow settling on cards and being swept
+    // away by occasional gusts. It never intercepts clicks or scrolling.
+    (() => {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const button = document.getElementById('snow-toggle');
+      if (reduceMotion) {
+        button.hidden = true;
+        return;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.id = 'snow-layer';
+      canvas.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(canvas);
+      const ctx = canvas.getContext('2d', { alpha: true });
+      const surfaces = Array.from(document.querySelectorAll('.device,.card,.float-tag,.cta,.step,.logo'))
+        .map((el) => ({ el, depth: 0, cooldown: Math.random() * 3 }));
+      const flakes = [];
+      const gustParticles = [];
+      const count = Math.min(115, Math.max(65, Math.round(window.innerWidth / 10)));
+      let width = 0, height = 0, dpr = 1, last = 0, elapsed = 0;
+      let enabled = true, gust = 0, nextGust = 10 + Math.random() * 8;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      function makeFlake(fromTop = false) {
+        return {
+          x: Math.random() * width,
+          y: fromTop ? -12 - Math.random() * height * .2 : Math.random() * height,
+          r: .7 + Math.random() * 2.2,
+          vy: 22 + Math.random() * 42,
+          vx: -9 + Math.random() * 18,
+          phase: Math.random() * Math.PI * 2,
+          sway: 7 + Math.random() * 18,
+          alpha: .28 + Math.random() * .58
+        };
+      }
+      function drawSurfaceSnow(dt) {
+        for (const s of surfaces) {
+          if (!s.el.isConnected) continue;
+          const r = s.el.getBoundingClientRect();
+          if (r.bottom < -20 || r.top > height + 10 || r.width < 35) continue;
+          const left = r.left + Math.min(15, r.width * .08);
+          const right = r.right - Math.min(15, r.width * .08);
+          if (right <= left) continue;
+
+          if (gust <= 0) s.depth = Math.min(8, s.depth + dt * .34);
+          else s.depth = Math.max(0, s.depth - dt * (3.4 + gust * 3.8));
+
+          if (s.depth < .35) continue;
+          const d = s.depth;
+          const y = r.top + 1;
+          ctx.save();
+          ctx.globalAlpha = .78;
+          ctx.fillStyle = '#eaf6ff';
+          ctx.beginPath();
+          ctx.moveTo(left, y + 2);
+          ctx.quadraticCurveTo(left + (right-left)*.13, y - d*.45, left + (right-left)*.25, y - d*.28);
+          ctx.quadraticCurveTo(left + (right-left)*.42, y - d*1.35, left + (right-left)*.58, y - d*.55);
+          ctx.quadraticCurveTo(left + (right-left)*.78, y - d*1.05, right, y + 1);
+          ctx.lineTo(right, y + 3);
+          ctx.quadraticCurveTo((left+right)/2, y + 4, left, y + 3);
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = .55;
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = .8;
+          ctx.beginPath();
+          ctx.moveTo(left + 3, y + 1);
+          ctx.quadraticCurveTo((left+right)/2, y - d*.42, right - 4, y + 1);
+          ctx.stroke();
+          ctx.restore();
+
+          if (gust > .25 && Math.random() < .18) {
+            gustParticles.push({x:left+Math.random()*(right-left),y:y-d*.4,vx:70+Math.random()*150,vy:-15-Math.random()*35,life:.45+Math.random()*.4});
+          }
+        }
+      }
+      function frame(now) {
+        requestAnimationFrame(frame);
+        if (!enabled || document.hidden) { ctx.clearRect(0,0,width,height); last = now; return; }
+        const dt = Math.min((now - (last || now)) / 1000, .04);
+        last = now;
+        elapsed += dt;
+        if (gust > 0) gust = Math.max(0, gust - dt * .7);
+        else {
+          nextGust -= dt;
+          if (nextGust <= 0) { gust = 1; nextGust = 12 + Math.random() * 11; }
+        }
+
+        ctx.clearRect(0,0,width,height);
+        const wind = gust > 0 ? 180 * gust : 0;
+        for (const f of flakes) {
+          f.phase += dt * 1.1;
+          f.x += (f.vx + Math.sin(f.phase) * f.sway + wind) * dt;
+          f.y += f.vy * dt;
+          if (f.y > height + 12 || f.x > width + 20) Object.assign(f, makeFlake(true), {x: f.x > width + 20 ? -10 : Math.random()*width});
+          if (f.x < -20) f.x = width + 10;
+          ctx.beginPath();
+          ctx.fillStyle = 'rgba(235,247,255,' + f.alpha + ')';
+          ctx.shadowColor = '#d9efff';
+          ctx.shadowBlur = f.r > 2 ? 7 : 2;
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+        drawSurfaceSnow(dt);
+
+        for (let i = gustParticles.length - 1; i >= 0; i--) {
+          const p = gustParticles[i];
+          p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+          ctx.globalAlpha = Math.max(0,p.life);
+          ctx.fillStyle = '#eaf6ff';
+          ctx.beginPath(); ctx.arc(p.x,p.y,1+Math.random()*1.5,0,Math.PI*2); ctx.fill();
+          if (p.life <= 0) gustParticles.splice(i,1);
+        }
+        ctx.globalAlpha = 1;
+        if (gust > .2) {
+          ctx.globalAlpha = gust * .12;
+          const grad = ctx.createLinearGradient(0,0,width,0);
+          grad.addColorStop(0,'transparent'); grad.addColorStop(.5,'#c7e7ff'); grad.addColorStop(1,'transparent');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0,0,width,height);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      for (let i=0;i<count;i++) flakes.push(makeFlake());
+      resize();
+      window.addEventListener('resize', resize, {passive:true});
+      button.addEventListener('click', () => {
+        enabled = !enabled;
+        button.setAttribute('aria-pressed', String(enabled));
+        button.setAttribute('aria-label', enabled ? 'Выключить снег' : 'Включить снег');
+        button.querySelector('span:last-child').textContent = enabled ? 'СНЕГ ВКЛ' : 'СНЕГ ВЫКЛ';
+        if (!enabled) {
+          for (const s of surfaces) s.depth = 0;
+          ctx.clearRect(0,0,width,height);
+        }
+      });
+      requestAnimationFrame(frame);
+    })();
   </script>
 </body>
 </html>
