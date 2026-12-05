@@ -21,8 +21,8 @@
     .lead{max-width:540px;color:#a8b5c8;font-size:18px;line-height:1.7}.actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:31px}.button.primary{background:linear-gradient(110deg,#5b9df4,#3974d8);border-color:transparent;color:#071321;box-shadow:0 10px 35px #3974d833}.button.secondary{background:#ffffff08;border-color:var(--line)}
     .meta{display:flex;gap:23px;margin-top:34px;color:#8191a8;font-size:12px}.meta strong{display:block;color:#e3edf9;font-size:14px;margin-bottom:4px}
     .visual{position:relative;min-height:420px;display:grid;place-items:center;perspective:1000px}.halo{position:absolute;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(60,139,244,.24),rgba(40,113,190,.05) 55%,transparent 70%);filter:blur(12px);animation:breathe 5s ease-in-out infinite alternate}@keyframes breathe{to{transform:scale(1.17);opacity:.65}}
-    .device{position:relative;width:min(100%,440px);padding:20px;border:1px solid rgba(160,199,255,.25);border-radius:23px;background:linear-gradient(145deg,rgba(24,38,59,.95),rgba(9,15,26,.94));box-shadow:0 35px 100px #0009, inset 0 1px #ffffff18;transform:rotateY(-10deg) rotateX(5deg);animation:float 7s ease-in-out infinite}
-    @keyframes float{50%{transform:translateY(-13px) rotateY(-7deg) rotateX(3deg)}}
+    .device{position:relative;width:min(100%,440px);padding:20px;border:1px solid rgba(160,199,255,.25);border-radius:23px;background:linear-gradient(145deg,rgba(24,38,59,.95),rgba(9,15,26,.94));box-shadow:0 35px 100px #0009, inset 0 1px #ffffff18;transform:translateY(0);animation:float 7s ease-in-out infinite}
+    @keyframes float{50%{transform:translateY(-13px)}}
     .windowbar{display:flex;align-items:center;gap:7px;border-bottom:1px solid var(--line);padding-bottom:15px;color:#8293aa;font-size:11px}.windowbar i{width:7px;height:7px;border-radius:50%;background:#ff7777}.windowbar i:nth-child(2){background:#ffc76d}.windowbar i:nth-child(3){background:#66d7a1}.windowbar span{margin-left:auto}
     .screen-title{font-size:22px;font-weight:850;letter-spacing:.12em;margin:25px 0 5px}.screen-sub{color:#8193ab;font-size:11px;margin-bottom:25px}.field{padding:13px 14px;border:1px solid #2c405b;border-radius:10px;color:#8295af;font-size:12px;margin:9px 0;background:#0a1220}.play{margin-top:16px;text-align:center;padding:14px;border-radius:10px;background:linear-gradient(100deg,#4c94f2,#56c8c0);color:#061322;font-weight:900;letter-spacing:.12em;font-size:12px}.status{display:flex;justify-content:space-between;color:#91a5bd;font-size:10px;margin-top:18px}.status b{color:#68dfbd}
     .float-tag{position:absolute;padding:12px 15px;border:1px solid var(--line);border-radius:13px;background:#111d2bd9;backdrop-filter:blur(12px);font-size:12px;color:#c5d5e9;box-shadow:0 15px 40px #0005}.tag-a{top:47px;right:-5px}.tag-b{bottom:42px;left:-15px}.float-tag strong{color:#70e1ce}
@@ -150,7 +150,7 @@
       document.body.appendChild(canvas);
       const ctx = canvas.getContext('2d', { alpha: true });
       const brush = document.getElementById('snow-brush');
-      const selector = '.device,.card,.float-tag,.cta,.step,.logo,.field,.play,.button,.nav-cta,.eyebrow';
+      const selector = '.device,.card,.card-icon,.float-tag,.cta,.step,.logo,.field,.play,.button,.nav-cta,.eyebrow,.nav,.windowbar,.status';
       const surfaces = Array.from(document.querySelectorAll(selector)).map(el => ({el, depth: 4.2, seen: false}));
       const flakes = [], particles = [];
       const count = Math.min(170, Math.max(100, Math.round(window.innerWidth / 7)));
