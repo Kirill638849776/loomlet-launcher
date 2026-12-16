@@ -41,6 +41,7 @@ def find_java_home():
         r"C:\Program Files\Microsoft\jdk-25.0.3.9-hotspot",
         r"C:\Program Files\Microsoft\jdk-25.0.4.7-hotspot",
         r"C:\Program Files\Microsoft\jdk-25.0.5.21-hotspot",
+        r"C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot",
     ]
     for path in possible_paths:
         if os.path.exists(os.path.join(path, "bin", "java.exe")):
@@ -57,39 +58,150 @@ def find_java_home():
     return None
 
 
-def install_jdk25(status_callback=None):
-    if status_callback:
-        status_callback("Установка JDK 25 через winget...")
+def apply_java_home_to_process(java_home: str):
+    """Прописывает JAVA_HOME и PATH в текущий процесс лаунчера."""
+    if not java_home:
+        return
+    os.environ["JAVA_HOME"] = java_home
+    bin_dir = os.path.join(java_home, "bin")
+    path = os.environ.get("PATH", "")
+    if bin_dir.lower() not in path.lower():
+        os.environ["PATH"] = bin_dir + os.pathsep + path
+
+
+def set_java_home_system(java_home: str):
+    """
+    Пытается прописать JAVA_HOME в пользовательскую переменную окружения (setx).
+    Не требует прав администратора. Ошибки игнорируются.
+    """
+    try:
+        subprocess.run(
+            ["setx", "JAVA_HOME", java_home],
+            capture_output=True, shell=True, timeout=30
+        )
+    except Exception:
+        pass
+
+
+def _read_java_home_from_registry():
+    """Читает JAVA_HOME из пользовательской/системной переменной через reg query."""
+    try:
+        for hive in ("HKCU", "HKLM"):
+            key = (f"{hive}\\Environment" if hive == "HKCU"
+                   else r"HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment")
+            r = subprocess.run(
+                ["reg", "query", key, "/v", "JAVA_HOME"],
+                capture_output=True, text=True, shell=True, timeout=15
+            )
+            if r.returncode == 0:
+                for line in r.stdout.splitlines():
+                    if "JAVA_HOME" in line and "REG_" in line:
+                        parts = line.split("REG_")
+                        if len(parts) > 1:
+                            val = parts[1].split(None, 1)[-1].strip()
+                            if os.path.exists(os.path.join(val, "bin", "java.exe")):
+                                return val
+    except Exception:
+        pass
+    return None
+
+
+# ================== УСТАНОВКА JDK 25 (MSI) ==================
+
+JDK_MSI_URLS = [
+    # Microsoft Build of OpenJDK 25 (MSI, x64) — официальный редирект
+    "https://aka.ms/download-jdk/microsoft-jdk-25-windows-x64.msi",
+    # Резерв: Adoptium Temurin 25 (MSI, x64)
+    "https://api.adoptium.net/v3/binary/latest/25/ga/windows/x64/jdk/hotspot/normal/eclipse/installer/msi",
+]
+
+
+def _download_file(url, dest_path, progress_callback=None):
+    req = urllib.request.Request(url, headers={"User-Agent": "LoomletLauncher/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as resp, open(dest_path, "wb") as out:
+        total = int(resp.headers.get("Content-Length", 0) or 0)
+        downloaded = 0
+        chunk = 1024 * 256
+        while True:
+            data = resp.read(chunk)
+            if not data:
+                break
+            out.write(data)
+            downloaded += len(data)
+            if total > 0 and progress_callback:
+                progress_callback(min(100, int(downloaded * 100 / total)))
+
+
+def install_jdk25(status_callback=None, progress_callback=None):
+    """
+    Устанавливает JDK 25 через официальный MSI Microsoft (без winget).
+    MSI сам создаёт папку в Program Files\\Microsoft и прописывает JAVA_HOME/PATH.
+    """
+    def report(text, error=False):
+        if status_callback:
+            status_callback(text, error)
+
+    def report_progress(p):
+        if progress_callback:
+            progress_callback(p)
+
+    if find_java_home():
+        report("JDK 25 уже установлена")
+        return True
+
+    temp_dir = tempfile.mkdtemp(prefix="loomlet_jdk_")
+    msi_path = os.path.join(temp_dir, "jdk25.msi")
 
     try:
-        result = subprocess.run(
-            [
-                "winget", "install", "--id", "Microsoft.OpenJDK.25",
-                "--exact", "--silent",
-                "--accept-package-agreements",
-                "--accept-source-agreements"
-            ],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            shell=True,
-            timeout=600
-        )
+        last_error = None
+        downloaded = False
 
-        if result.returncode == 0:
-            if status_callback:
-                status_callback("JDK 25 успешно установлен")
-            return True
-        else:
-            if status_callback:
-                status_callback(f"Ошибка установки: {result.stderr[:200]}", error=True)
+        for url in JDK_MSI_URLS:
+            try:
+                report("Скачивание установщика JDK 25...")
+                report_progress(0)
+                _download_file(url, msi_path, progress_callback=report_progress)
+                report_progress(100)
+                downloaded = True
+                break
+            except Exception as e:
+                last_error = e
+                report(f"Не удалось скачать с {url.split('/')[2]}: {e}")
+                continue
+
+        if not downloaded:
+            report(f"Ошибка загрузки JDK: {last_error}", error=True)
             return False
 
+        report("Установка JDK 25 (MSI)...")
+
+        # Тихая установка MSI. /qn — без UI, /norestart — не перезагружать.
+        result = subprocess.run(
+            ["msiexec", "/i", msi_path, "/qn", "/norestart"],
+            capture_output=True,
+            text=True,
+            shell=True,
+            timeout=900
+        )
+
+        if result.returncode not in (0, 3010):  # 3010 = успех, нужна перезагрузка
+            report(f"MSI вернул код {result.returncode}: {result.stderr[:200]}", error=True)
+            return False
+
+        # Перечитываем окружение: MSI прописал JAVA_HOME в систему,
+        # но текущий процесс его ещё не видит — берём из реестра.
+        java_home = _read_java_home_from_registry() or find_java_home()
+        if java_home:
+            apply_java_home_to_process(java_home)
+
+        report("JDK 25 успешно установлен")
+        return True
+
     except Exception as e:
-        if status_callback:
-            status_callback(f"Исключение при установке: {e}", error=True)
+        report(f"Исключение при установке JDK: {e}", error=True)
         return False
+    finally:
+        shutil.rmtree(temp_dir, ignore_errors=True)
 
 
 # ================== ЛОГИКА ФАЙЛОВ ==================
@@ -414,13 +526,19 @@ class CheckScreen(ctk.CTkFrame):
         self.java_btn.configure(state="disabled", text="Установка...")
         self.java_status.configure(text="Установка JDK 25...", text_color="gray")
         self.status_label.configure(text="", text_color="gray")
+        self.progress.pack(pady=(20, 5))
+        self.progress.set(0)
 
         def task():
-            ok = install_jdk25(status_callback=lambda t, error=False: self.after(
-                0, lambda: self.status_label.configure(
-                    text=t, text_color="#ff5555" if error else "gray"
-                )
-            ))
+            ok = install_jdk25(
+                status_callback=lambda t, error=False: self.after(
+                    0, lambda: self.status_label.configure(
+                        text=t, text_color="#ff5555" if error else "gray"
+                    )
+                ),
+                progress_callback=lambda p: self.after(0, lambda: self.progress.set(p / 100.0))
+            )
+            self.after(0, lambda: self.progress.pack_forget())
             self.after(0, self.check_all)
             if not ok:
                 self.after(0, lambda: self.java_btn.configure(state="normal", text="Установить"))
@@ -637,6 +755,15 @@ class LauncherScreen(ctk.CTkFrame):
                 self.set_status("gradlew.bat не найден!", error=True)
                 return
 
+            java_home = find_java_home()
+            if not java_home:
+                self.set_status("Java не найдена!", error=True)
+                return
+
+            env = os.environ.copy()
+            env["JAVA_HOME"] = java_home
+            env["PATH"] = os.path.join(java_home, "bin") + os.pathsep + env.get("PATH", "")
+
             self.game_running = True
             self.stop_button.configure(state="normal")
 
@@ -648,7 +775,8 @@ class LauncherScreen(ctk.CTkFrame):
                 stderr=subprocess.STDOUT,
                 text=True,
                 encoding="utf-8",
-                errors="replace"
+                errors="replace",
+                env=env
             )
 
             for line in self.game_process.stdout:
@@ -727,6 +855,14 @@ class LauncherApp(ctk.CTk):
         self.title("Loomlet Launcher")
         self.geometry("780x680")
         self.resizable(False, False)
+
+        # Починить/подставить JAVA_HOME до любых проверок
+        current = os.environ.get("JAVA_HOME", "")
+        if not current or not os.path.exists(os.path.join(current, "bin", "java.exe")):
+            found = find_java_home()
+            if found:
+                apply_java_home_to_process(found)
+                set_java_home_system(found)
 
         self.container = ctk.CTkFrame(self, fg_color="transparent")
         self.container.pack(fill="both", expand=True)
