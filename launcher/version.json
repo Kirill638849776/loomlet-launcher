@@ -1,0 +1,8 @@
+{
+  "name": "Loomlet Launcher",
+  "version": "1.0.0",
+  "minecraft": "26.3",
+  "java": 25,
+  "install_dir": "C:\\loomlet",
+  "repo": "https://github.com/Kirill638849776/loomlet-launcher"
+}
