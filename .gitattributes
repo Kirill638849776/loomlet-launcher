@@ -1,0 +1,10 @@
+*.bat linguist-detectable=true
+*.cmd linguist-detectable=true
+*.ps1 linguist-detectable=true
+*.iss linguist-detectable=true
+*.json linguist-detectable=true
+*.yml linguist-detectable=true
+*.yaml linguist-detectable=true
+*.css linguist-detectable=true
+*.js linguist-detectable=true
+*.md linguist-detectable=true
