@@ -1,0 +1,12 @@
+:root {
+  --bg: #0f1115;
+  --fg: #e6e6e6;
+  --accent: #1f6aa5;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, sans-serif;
+}
